@@ -1,0 +1,23 @@
+# Secrets and local runtime state — never commit
+.env
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Run traces are committed only as curated samples under traces/
+# (raw per-run traces stay local unless explicitly copied in)
+traces/raw/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+traces/*.jsonl
+!traces/sample-run.jsonl
+traces/approval_queue.json
+bookings.ics
