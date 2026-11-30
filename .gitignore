@@ -21,3 +21,4 @@ traces/*.jsonl
 !traces/sample-run.jsonl
 traces/approval_queue.json
 bookings.ics
+STOP
