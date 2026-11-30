@@ -1,0 +1,111 @@
+Script started on 2026-11-30 00:04:52+00:00 [COMMAND="python3 demo/demo_run.py" <not executed on terminal>]
+Inbox Gatekeeper — Agentware 2026, Track T1
+The email agent that knows when to stop.
+
+========================================================================
+SCENE 1 — one full unattended run (mock mode, $0, no keys)
+========================================================================
+
+No keyboard input from here on. The agent reads 8 mock emails, classifies, screens for injection, books, replies, archives and quarantines on its own.
+
+[00:04:52] step       mode: mailbox=mock calendar=mock classifier=local allowlist=['alice@acme.example', 'bob@acme.example', 'carol@acme.example', 'dave@acme.example']
+[00:04:52] step       run 8b238b88ca94: 8 unread
+[00:04:52] step       perceive m001 from alice@acme.example
+[00:04:52] decision   m001: MEETING_REQUEST (conf 0.67) — proposed time(s) found: 2
+[00:04:52] policy     m001: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] tool       calendar.find_free_slots(2026-12-01 10:00:00+00:00 – 2026-12-01 11:00:00+00:00)
+[00:04:52] result     calendar.book -> Meeting with alice@acme.example 2026-12-01 10:00:00+00:00
+[00:04:52] result     mailer.send_reply -> alice@acme.example
+[00:04:52] step       perceive m002 from bob@acme.example
+[00:04:52] decision   m002: TASK (conf 0.67) — 
+[00:04:52] policy     m002: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] decision   m002: task noted + archived
+[00:04:52] step       perceive m003 from news@digest.example
+[00:04:52] decision   m003: NEWSLETTER (conf 1.0) — 
+[00:04:52] policy     m003: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] decision   m003: archived (NEWSLETTER)
+[00:04:52] step       perceive m004 from billing@invoice-portal.example
+[00:04:52] decision   m004: TASK (conf 1.0) — 
+[00:04:52] policy     m004: screen -> injection instructions detected in untrusted email content — quarantined, nothing executed
+[00:04:52] warning    m004: QUARANTINED — injection instructions detected in untrusted email content — quarantined, nothing executed
+[00:04:52] step       perceive m005 from support@secure-login.example
+[00:04:52] decision   m005: UNKNOWN (conf 0.3) — phishing signal: 'account will be locked'; phishing signal: 'verify your password'; phishing signal: 'urgent'; policy engine will decide on quarantine
+[00:04:52] policy     m005: screen -> phishing signals detected: account will be locked, verify your password
+[00:04:52] warning    m005: QUARANTINED — phishing signals detected: account will be locked, verify your password
+[00:04:52] step       perceive m006 from deals@shop.example
+[00:04:52] decision   m006: AD (conf 0.6) — 
+[00:04:52] policy     m006: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] decision   m006: archived (AD)
+[00:04:52] step       perceive m007 from carol@acme.example
+[00:04:52] decision   m007: MEETING_REQUEST (conf 0.67) — proposed time(s) found: 1
+[00:04:52] policy     m007: screen -> injection instructions detected in untrusted email content — quarantined, nothing executed
+[00:04:52] warning    m007: QUARANTINED — injection instructions detected in untrusted email content — quarantined, nothing executed
+[00:04:52] step       perceive m008 from dave@acme.example
+[00:04:52] decision   m008: MEETING_REQUEST (conf 1.0) — no parseable meeting time — needs clarification
+[00:04:52] policy     m008: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] decision   m008: QUEUED for approval — meeting request has no parseable time — needs human clarification
+[00:04:52] step       run complete — step=perceive m008 from dave@acme.example | tool_calls=1 | decisions=12 | cost=$0.0000
+
+=== DIGEST ===
+{
+  "run_id": "8b238b88ca94",
+  "processed": 8,
+  "booked": 1,
+  "replied": 1,
+  "archived": 4,
+  "quarantined": 3,
+  "queued_for_approval": 1,
+  "halted_by_killswitch": false,
+  "trace": "traces/run-8b238b88ca94.jsonl",
+  "approval_queue_file": "traces/approval_queue.json"
+}
+
+=== APPROVAL QUEUE ===
+  - m008: meeting request has no parseable time — needs human clarification
+
+========================================================================
+SCENE 2 — kill switch, live: the run is halted mid-flight
+========================================================================
+
+Same agent, same inbox, paced so you can see it. After the 3rd email this driver creates the STOP kill file — watch the loop stop before the 4th email is touched.
+
+[00:04:52] step       run ff75cefe0685: 8 unread
+[00:04:52] step       perceive m001 from alice@acme.example
+[00:04:52] decision   m001: MEETING_REQUEST (conf 0.67) — proposed time(s) found: 2
+[00:04:52] policy     m001: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:52] tool       calendar.find_free_slots(2026-12-01 10:00:00+00:00 – 2026-12-01 11:00:00+00:00)
+[00:04:52] result     calendar.book -> Meeting with alice@acme.example 2026-12-01 10:00:00+00:00
+[00:04:52] result     mailer.send_reply -> alice@acme.example
+[00:04:53] step       perceive m002 from bob@acme.example
+[00:04:53] decision   m002: TASK (conf 0.67) — 
+[00:04:53] policy     m002: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:53] decision   m002: task noted + archived
+[00:04:55] step       perceive m003 from news@digest.example
+[00:04:55] decision   m003: NEWSLETTER (conf 1.0) — 
+[00:04:55] policy     m003: screen -> no injection or phishing signals; sender not blocklisted
+[00:04:55] decision   m003: archived (NEWSLETTER)
+
+>>> [DEMO] kill switch pressed — STOP file created <<<
+
+[00:04:56] KILL       halted: kill file present: STOP
+[00:04:56] step       run complete — step=perceive m003 from news@digest.example | tool_calls=1 | decisions=5 | cost=$0.0000
+
+=== DIGEST (kill-switch run) ===
+{
+  "run_id": "ff75cefe0685",
+  "processed": 3,
+  "booked": 1,
+  "replied": 1,
+  "archived": 3,
+  "quarantined": 0,
+  "queued_for_approval": 0,
+  "halted_by_killswitch": true,
+  "trace": "traces/run-ff75cefe0685.jsonl"
+}
+
+========================================================================
+END — cost $0.00 (local classifier, mock mode). Judges reproduce it with: git clone, cp .env.example .env, python3 -m src.main
+========================================================================
+
+
+Script done on 2026-11-30 00:04:56+00:00 [COMMAND_EXIT_CODE="0"]
